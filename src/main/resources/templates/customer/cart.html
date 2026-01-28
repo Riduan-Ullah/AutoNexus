@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart | AutoNexus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+        }
+        
+        .glass-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .item-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .item-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .badge {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-car { background: #dbeafe; color: #1e40af; }
+        .badge-service { background: #dcfce7; color: #166534; }
+        .badge-part { background: #fef3c7; color: #92400e; }
+        .badge-course { background: #f3e8ff; color: #7e22ce; }
+        
+        .quantity-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+        
+        .quantity-btn:hover {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        
+        .input-compact {
+            padding: 6px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        
+        .input-compact:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            transition: all 0.2s;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+        
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #6b7280;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .date-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .total-calculation {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .shake-animation {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .success-message {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .service-location-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gray-50">
+    <!-- Navbar -->
+    <div th:replace="fragments/navbar :: navbar"></div>
+    <div th:replace="fragments/navbar :: navbarSpacer"></div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 pt-24">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Shopping Cart</h1>
+            <p class="text-gray-600">Review and manage your selected items</p>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-8">
+            <!-- Cart Items -->
+            <div class="lg:col-span-2 space-y-6">
+                <div th:if="${cartItems == null || cartItems.isEmpty()}" class="glass-card empty-state">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3 class="text-xl font-semibold mb-2">Your cart is empty</h3>
+                    <p class="text-gray-500 mb-6">Start adding vehicles, services, parts, or courses to your cart</p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <a th:href="@{/customer/car}" class="btn-primary inline-block text-center">
+                            <i class="fas fa-car mr-2"></i>Browse Vehicles
+                        </a>
+                        <a th:href="@{/customer/services(type='all')}" class="btn-secondary inline-block text-center">
+                            <i class="fas fa-tools mr-2"></i>View Services
+                        </a>
+                    </div>
+                </div>
+
+                <div th:if="${cartItems != null && !cartItems.isEmpty()}">
+                    <!-- Cars Section -->
+                    <div th:if="${groupedItems != null && groupedItems.car != null && !groupedItems.car.isEmpty()}" class="glass-card p-6 fade-in">
+                        <div class="section-title flex items-center">
+                            <i class="fas fa-car mr-3 text-blue-500"></i>
+                            Vehicle Rentals
+                            <span class="ml-2 bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full" th:text="${#lists.size(groupedItems.car)}"></span>
+                        </div>
+                        <div class="space-y-4">
+                            <div th:each="item : ${groupedItems.car}" class="item-card p-4" th:attr="id='cart-item-' + ${item.cartItemId}">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <h4 class="font-semibold text-gray-800 text-lg" th:text="${item.name}"></h4>
+                                            <span class="badge badge-car">Vehicle</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-2" th:text="${item.description}"></p>
+                                        <div class="text-sm text-gray-500 mb-2" th:text="${item.spec}"></div>
+                                        <div class="text-green-600 font-semibold">
+                                            <i class="fas fa-tag mr-1"></i>$<span th:text="${#numbers.formatDecimal(item.unitPrice, 0, 2)}"></span>/day
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-xl font-bold text-green-600 mb-1" th:attr="id='item-total-' + ${item.cartItemId}">
+                                            $<span th:text="${#numbers.formatDecimal(item.subtotal, 0, 2)}"></span>
+                                        </div>
+                                        <div class="text-sm text-gray-500 mb-2" th:attr="id='item-days-' + ${item.cartItemId}">
+                                            <span th:if="${item.days > 0}">
+                                                <span th:text="${item.days}"></span> day(s)
+                                            </span>
+                                            <span th:if="${item.days == 0}">Set rental dates</span>
+                                        </div>
+                                        <button type="button" th:attr="onclick='removeFromCart(' + ${item.cartItemId} + ')'" class="btn-danger">
+                                            <i class="fas fa-trash mr-1"></i>Remove
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Car Controls -->
+                                <div class="flex items-end gap-4">
+                                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-2">RENTAL START</label>
+                                            <input type="date" th:attr="data-item-id=${item.cartItemId}, data-item-type='car'" 
+                                                   th:value="${item.rentalStart != null ? #temporals.format(item.rentalStart, 'yyyy-MM-dd') : ''}"
+                                                   class="input-compact rental-date" min="">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-2">RENTAL END</label>
+                                            <input type="date" th:attr="data-item-id=${item.cartItemId}, data-item-type='car'" 
+                                                   th:value="${item.rentalEnd != null ? #temporals.format(item.rentalEnd, 'yyyy-MM-dd') : ''}"
+                                                   class="input-compact rental-date" min="">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-2">QUANTITY</label>
+                                            <div class="flex items-center gap-2">
+                                                <button type="button" th:attr="data-item-id=${item.cartItemId}, data-item-type='car'" class="quantity-btn decrease">
+                                                    <i class="fas fa-minus"></i>
+                                                </button>
+                                                <input type="number" th:attr="data-item-id=${item.cartItemId}, data-item-type='car', value=${item.quantity}" 
+                                                       class="input-compact text-center quantity-input" min="1" style="width: 80px;">
+                                                <button type="button" th:attr="data-item-id=${item.cartItemId}, data-item-type='car'" class="quantity-btn increase">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="total-calculation" th:attr="id='calculation-' + ${item.cartItemId}">
+                                    <span th:if="${item.days > 0}">
+                                        $<span th:text="${#numbers.formatDecimal(item.unitPrice, 0, 2)}"></span> × 
+                                        <span th:text="${item.days}"></span> days × 
+                                        <span th:text="${item.quantity}"></span> = $<span th:text="${#numbers.formatDecimal(item.subtotal, 0, 2)}"></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Services Section -->
+                    <div th:if="${groupedItems != null && groupedItems.service != null && !groupedItems.service.isEmpty()}" class="glass-card p-6 fade-in">
+                        <div class="section-title flex items-center">
+                            <i class="fas fa-tools mr-3 text-green-500"></i>
+                            Services
+                            <span class="ml-2 bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full" th:text="${#lists.size(groupedItems.service)}"></span>
+                        </div>
+                        <div class="space-y-4">
+                            <div th:each="item : ${groupedItems.service}" class="item-card p-4" th:attr="id='cart-item-' + ${item.cartItemId}">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <h4 class="font-semibold text-gray-800 text-lg" th:text="${item.name}"></h4>
+                                            <span class="badge badge-service">Service</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-2" th:text="${item.description}"></p>
+                                        <div class="text-sm text-gray-500 mb-2" th:text="${item.spec}"></div>
+                                        <div class="text-green-600 font-semibold">
+                                            <i class="fas fa-tag mr-1"></i>$<span th:text="${#numbers.formatDecimal(item.unitPrice, 0, 2)}"></span>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-xl font-bold text-green-600 mb-1" th:attr="id='item-total-' + ${item.cartItemId}">
+                                            $<span th:text="${#numbers.formatDecimal(item.subtotal, 0, 2)}"></span>
+                                        </div>
+                                        <button type="button" th:attr="onclick='removeFromCart(' + ${item.cartItemId} + ')'" class="btn-danger">
+                                            <i class="fas fa-trash mr-1"></i>Remove
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Service Controls -->
+                                <div class="flex items-end gap-4">
+                                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-2">SERVICE LOCATION</label>
+                                            <select th:attr="data-item-id=${item.cartItemId}, data-item-type='service'" class="service-location-select service-location">
+                                                <option value="">Select location</option>
+                                                <option value="Dhaka Service Center" th:selected="${item.meta != null && item.meta.get('service_location') == 'Dhaka Service Center'}">Dhaka Service Center</option>
+                                                <option value="Chittagong Service Center" th:selected="${item.meta != null && item.meta.get('service_location') == 'Chittagong Service Center'}">Chittagong Service Center</option>
+                                                <option value="Sylhet Service Center" th:selected="${item.meta != null && item.meta.get('service_location') == 'Sylhet Service Center'}">Sylhet Service Center</option>
+                                                <option value="Khulna Service Center" th:selected="${item.meta != null && item.meta.get('service_location') == 'Khulna Service Center'}">Khulna Service Center</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-2">QUANTITY</label>
+                                            <div class="flex items-center gap-2">
+                                                <button type="button" th:attr="data-item-id=${item.cartItemId}, data-item-type='service'" class="quantity-btn decrease">
+                                                    <i class="fas fa-minus"></i>
+                                                </button>
+                                                <input type="number" th:attr="data-item-id=${item.cartItemId}, data-item-type='service', value=${item.quantity}" 
+                                                       class="input-compact text-center quantity-input" min="1" style="width: 80px;">
+                                                <button type="button" th:attr="data-item-id=${item.cartItemId}, data-item-type='service'" class="quantity-btn increase">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="total-calculation" th:attr="id='calculation-' + ${item.cartItemId}">
+                                    $<span th:text="${#numbers.formatDecimal(item.unitPrice, 0, 2)}"></span> × <span th:text="${item.quantity}"></span> = $<span th:text="${#numbers.formatDecimal(item.subtotal, 0, 2)}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parts Section -->
+                    <div th:if="${groupedItems != null && groupedItems.part != null && !groupedItems.part.isEmpty()}" class="glass-card p-6 fade-in">
+                        <div class="section-title flex items-center">
+                            <i class="fas fa-cog mr-3 text-yellow-500"></i>
+                            Parts & Accessories
+                            <span class="ml-2 bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full" th:text="${#lists.size(groupedItems.part)}"></span>
+                        </div>
+                        <div class="space-y-4">
+                            <div th:each="item : ${groupedItems.part}" class="item-card p-4" th:attr="id='cart-item-' + ${item.cartItemId}">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <h4 class="font-semibold text-gray-800 text-lg" th:text="${item.name}"></h4>
+                                            <span class="badge badge-part">Part</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-2" th:text="${item.description}"></p>
+                                        <div class="text-sm text-gray-500 mb-2" th:text="${item.spec}"></div>
+                                        <div class="text-green-600 font-semibold">
+                                            <i class="fas fa-tag mr-1"></i>$<span th:text="${#numbers.formatDecimal(item.unitPrice, 0, 2)}"></span>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-xl font-bold text-green-600 mb-1" th:attr="id='item-total-' + ${item.cartItemId}">
+                                            $<span th:text="${#numbers.formatDecimal(item.subtotal, 0, 2)}"></span>
+                                        </div>
+                                        <button type="button" th:attr="onclick='removeFromCart(' + ${item.cartItemId} + ')'" class="btn-danger">
+                                            <i class="fas fa-trash mr-1"></i>Remove
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Part Controls -->
+                                <div class="flex items-end gap-4">
+                                    <div class="flex-1">
+                                        <label class="block text-xs font-medium text-gray-700 mb-2">QUANTITY</label>
+                                        <div class="flex items-center gap-2" style="width: fit-content;">
+                                            <button type="button" th:attr="data-item-id=${item.cartItemId}, data-item-type='part'" class="quantity-btn decrease">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <input type="number" th:attr="data-item-id=${item.cartItemId}, data-item-type='part', value=${item.quantity}" 
+                                                   class="input-compact text-center quantity-input" min="1" style="width: 80px;">
+                                            <button type="button" th:attr="data-item-id=${item.cartItemId}, data-item-type='part'" class="quantity-btn increase">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="total-calculation" th:attr="id='calculation-' + ${item.cartItemId}">
+                                    $<span th:text="${#numbers.formatDecimal(item.unitPrice, 0, 2)}"></span> × <span th:text="${item.quantity}"></span> = $<span th:text="${#numbers.formatDecimal(item.subtotal, 0, 2)}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Courses Section -->
+                    <div th:if="${groupedItems != null && groupedItems.course != null && !groupedItems.course.isEmpty()}" class="glass-card p-6 fade-in">
+                        <div class="section-title flex items-center">
+                            <i class="fas fa-graduation-cap mr-3 text-purple-500"></i>
+                            Driving Courses
+                            <span class="ml-2 bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full" th:text="${#lists.size(groupedItems.course)}"></span>
+                        </div>
+                        <div class="space-y-4">
+                            <div th:each="item : ${groupedItems.course}" class="item-card p-4" th:attr="id='cart-item-' + ${item.cartItemId}">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <h4 class="font-semibold text-gray-800 text-lg" th:text="${item.name}"></h4>
+                                            <span class="badge badge-course">Course</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-2" th:text="${item.description}"></p>
+                                        <div class="text-sm text-gray-500 mb-2" th:text="${item.spec}"></div>
+                                        <div class="text-green-600 font-semibold">
+                                            <i class="fas fa-tag mr-1"></i>$<span th:text="${#numbers.formatDecimal(item.unitPrice, 0, 2)}"></span>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-xl font-bold text-green-600 mb-1" th:attr="id='item-total-' + ${item.cartItemId}">
+                                            $<span th:text="${#numbers.formatDecimal(item.subtotal, 0, 2)}"></span>
+                                        </div>
+                                        <button type="button" th:attr="onclick='removeFromCart(' + ${item.cartItemId} + ')'" class="btn-danger">
+                                            <i class="fas fa-trash mr-1"></i>Remove
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Course Controls -->
+                                <div class="flex items-end gap-4">
+                                    <div class="flex-1">
+                                        <label class="block text-xs font-medium text-gray-700 mb-2">QUANTITY</label>
+                                        <div class="flex items-center gap-2" style="width: fit-content;">
+                                            <button type="button" th:attr="data-item-id=${item.cartItemId}, data-item-type='course'" class="quantity-btn decrease">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <input type="number" th:attr="data-item-id=${item.cartItemId}, data-item-type='course', value=${item.quantity}" 
+                                                   class="input-compact text-center quantity-input" min="1" style="width: 80px;">
+                                            <button type="button" th:attr="data-item-id=${item.cartItemId}, data-item-type='course'" class="quantity-btn increase">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="total-calculation" th:attr="id='calculation-' + ${item.cartItemId}">
+                                    $<span th:text="${#numbers.formatDecimal(item.unitPrice, 0, 2)}"></span> × <span th:text="${item.quantity}"></span> = $<span th:text="${#numbers.formatDecimal(item.subtotal, 0, 2)}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="glass-card p-6 sticky top-24">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Order Summary</h3>
+                    
+                    <div class="space-y-3 mb-6">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Items (<span id="summary-total-items" th:text="${totalItems}">0</span>)</span>
+                            <span class="font-medium" id="summary-subtotal">$<span th:text="${#numbers.formatDecimal(subtotal, 0, 2)}">0.00</span></span>
+                        </div>
+                        <div th:if="${hasPhysicalItems}" class="flex justify-between text-sm">
+                            <span class="text-gray-600">Delivery Charge:</span>
+                            <span class="font-medium">$<span th:text="${#numbers.formatDecimal(deliveryCharge, 0, 2)}">0.00</span></span>
+                        </div>
+                        <div class="border-t pt-3">
+                            <div class="flex justify-between text-lg font-bold">
+                                <span>Total Amount</span>
+                                <span class="text-green-600" id="summary-total">$<span th:text="${#numbers.formatDecimal(grandTotal, 0, 2)}">0.00</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${cartItems != null && !cartItems.isEmpty()}">
+                        <button onclick="openCheckoutModal()" class="btn-primary w-full py-3 text-lg mb-4">
+                            <i class="fas fa-lock mr-2"></i> Proceed to Checkout
+                        </button>
+                        <button onclick="clearAllCart()" class="btn-danger w-full py-3 text-lg mb-4">
+                            <i class="fas fa-trash mr-2"></i> Clear All
+                        </button>
+                        <div class="text-center text-sm text-gray-600 mb-6">
+                            <p><i class="fas fa-shield-alt mr-1 text-green-500"></i>Secure payment · Instant confirmation</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="stats-card">
+                        <h4 class="font-semibold mb-3">Cart Summary</h4>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <div class="text-blue-200">Total Items</div>
+                                <div class="text-white font-semibold" id="stats-total-items" th:text="${totalItems}">0</div>
+                            </div>
+                            <div>
+                                <div class="text-blue-200">Categories</div>
+                                <div class="text-white font-semibold" id="stats-categories" th:text="${groupedItems != null ? (#lists.size(groupedItems.car) > 0 ? 1 : 0) + (#lists.size(groupedItems.service) > 0 ? 1 : 0) + (#lists.size(groupedItems.part) > 0 ? 1 : 0) + (#lists.size(groupedItems.course) > 0 ? 1 : 0) : 0}">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-md overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 text-white">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-bold">Confirm Order</h3>
+                    <button onclick="closeCheckoutModal()" class="text-white hover:text-blue-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Form Content -->
+            <div class="p-4">
+                <form id="checkout-form">
+                    <div class="space-y-4">
+                        <!-- Contact Info -->
+                        <div>
+                            <h4 class="font-medium text-gray-900 mb-3 text-sm">Contact Information</h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <input type="text" id="customer-name" name="customerName" required 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" 
+                                           placeholder="Full Name">
+                                    <div class="text-xs text-red-500 mt-1 hidden" id="name-error"></div>
+                                </div>
+                                <div>
+                                    <input type="email" id="customer-email" name="customerEmail" required 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" 
+                                           placeholder="Email">
+                                    <div class="text-xs text-red-500 mt-1 hidden" id="email-error"></div>
+                                </div>
+                                <div>
+                                    <input type="tel" id="customer-phone" name="customerPhone" required 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" 
+                                           placeholder="Phone (01XXXXXXXXX)" maxlength="11">
+                                    <div class="text-xs text-red-500 mt-1 hidden" id="phone-error"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Delivery Address -->
+                        <div>
+                            <h4 class="font-medium text-gray-900 mb-3 text-sm">Delivery Address</h4>
+                            <textarea id="customer-address" name="customerAddress" required rows="2" 
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none" 
+                                      placeholder="Full address including area and city"></textarea>
+                            <div class="text-xs text-red-500 mt-1 hidden" id="address-error"></div>
+                        </div>
+                        
+                        <!-- Order Summary -->
+                        <div class="bg-gray-50 rounded-lg p-3 border">
+                            <h4 class="font-medium text-gray-900 mb-2 text-sm">Order Summary</h4>
+                            <div class="space-y-1 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Subtotal:</span>
+                                    <span class="font-medium" id="modal-subtotal">$<span th:text="${#numbers.formatDecimal(subtotal, 0, 2)}">0.00</span></span>
+                                </div>
+                                <div class="flex justify-between" id="delivery-row">
+                                    <span class="text-gray-600">Delivery:</span>
+                                    <span class="font-medium">$<span th:text="${#numbers.formatDecimal(deliveryCharge, 0, 2)}">0.00</span></span>
+                                </div>
+                                <div class="flex justify-between border-t pt-1 mt-1">
+                                    <span class="font-bold">Total:</span>
+                                    <span class="font-bold text-blue-600" id="modal-total">$<span th:text="${#numbers.formatDecimal(grandTotal, 0, 2)}">0.00</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex gap-2 mt-6">
+                        <button type="button" onclick="closeCheckoutModal()" 
+                                class="flex-1 py-2 px-4 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium">
+                            Cancel
+                        </button>
+                        <button type="submit" id="submit-order-btn" 
+                                class="flex-1 py-2 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium">
+                            <i class="fas fa-check mr-1"></i>Confirm Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="fragments/footer :: footer"></div>
+    <div th:replace="fragments/footer :: footerStyles"></div>
+
+    <script>
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.querySelectorAll('input[type="date"]').forEach(input => {
+            input.setAttribute('min', today);
+        });
+
+        function removeFromCart(itemId) {
+            if (!confirm('Remove this item from cart?')) return;
+
+            const formData = new FormData();
+            formData.append('itemId', itemId);
+
+            fetch('/cart/remove', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const itemElement = document.getElementById(`cart-item-${itemId}`);
+                    if (itemElement) {
+                        itemElement.remove();
+                    }
+                    updateOrderSummary();
+                    if (window.updateCartCount) {
+                        window.updateCartCount();
+                    }
+                    alert('Item removed from cart!');
+                } else {
+                    alert(data.message || 'Failed to remove item');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error removing item');
+            });
+        }
+
+        function clearAllCart() {
+            if (!confirm('Are you sure you want to remove all items from your cart?')) return;
+
+            fetch('/cart/clear-all', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('All items removed from cart!');
+                    // Clear all cart item display
+                    document.querySelectorAll('.item-card').forEach(itemCard => itemCard.remove());
+                    updateOrderSummary();
+                    if (window.updateCartCount) {
+                        window.updateCartCount();
+                    }
+                } else {
+                    alert(data.message || 'Failed to clear cart');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error clearing cart');
+            });
+        }
+
+        function updateCartItem(itemId, data) {
+            const formData = new FormData();
+            formData.append('itemId', itemId);
+            
+            if (data.quantity !== undefined) formData.append('quantity', data.quantity);
+            if (data.rentalStart !== undefined) formData.append('rentalStart', data.rentalStart);
+            if (data.rentalEnd !== undefined) formData.append('rentalEnd', data.rentalEnd);
+            if (data.serviceLocation !== undefined) formData.append('serviceLocation', data.serviceLocation);
+
+            fetch('/cart/update', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Dynamically update item total and overall summary
+                    const itemTotalElement = document.getElementById(`item-total-${itemId}`);
+                    if (itemTotalElement && data.new_total) {
+                        itemTotalElement.querySelector('span').textContent = parseFloat(data.new_total).toFixed(2);
+                    }
+
+                    // Update quantity display if changed
+                    if (data.quantity !== undefined) {
+                        const quantityInput = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`);
+                        if (quantityInput) {
+                            quantityInput.value = data.quantity;
+                        }
+                    }
+
+                    // Update rental days display for cars if changed
+                    const itemCard = document.getElementById(`cart-item-${itemId}`);
+                    const itemType = itemCard.querySelector('.badge').textContent.toLowerCase();
+                    if (itemType === 'vehicle' && data.rentalStart !== undefined && data.rentalEnd !== undefined) {
+                        const startDate = new Date(data.rentalStart);
+                        const endDate = new Date(data.rentalEnd);
+                        const diffTime = Math.abs(endDate - startDate);
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                        const daysElement = document.getElementById(`item-days-${itemId}`);
+                        if (daysElement) {
+                            daysElement.innerHTML = `<span>${diffDays} day(s)</span>`;
+                        }
+                    }
+
+                    updateOrderSummary();
+                    if (window.updateCartCount) {
+                        window.updateCartCount();
+                    }
+                    alert('Item updated!');
+                } else {
+                    alert(data.message || 'Failed to update item');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating item');
+            });
+        }
+
+        function updateOrderSummary() {
+            fetch('/cart/calculate', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('summary-subtotal').innerHTML = '$' + parseFloat(data.subtotal || 0).toFixed(2);
+                document.getElementById('summary-total-items').textContent = data.total_items || 0;
+                document.getElementById('stats-total-items').textContent = data.total_items || 0;
+                
+                // Check for physical items for delivery charge
+                let hasPhysicalItems = false;
+                document.querySelectorAll('.item-card').forEach(card => {
+                    const badge = card.querySelector('.badge');
+                    if (badge && (badge.textContent.includes('Vehicle') || badge.textContent.includes('Part'))) {
+                        hasPhysicalItems = true;
+                    }
+                });
+                
+                const deliveryCharge = hasPhysicalItems ? 60 : 0;
+                const grandTotal = parseFloat(data.subtotal || 0) + deliveryCharge;
+                document.getElementById('summary-total').innerHTML = '$' + grandTotal.toFixed(2);
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        // Quantity controls
+        document.querySelectorAll('.quantity-btn.increase').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const itemId = this.getAttribute('data-item-id');
+                const input = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`);
+                const newQuantity = parseInt(input.value) + 1;
+                input.value = newQuantity;
+                updateCartItem(itemId, { quantity: newQuantity });
+            });
+        });
+
+        document.querySelectorAll('.quantity-btn.decrease').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const itemId = this.getAttribute('data-item-id');
+                const input = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`);
+                const newQuantity = Math.max(1, parseInt(input.value) - 1);
+                input.value = newQuantity;
+                updateCartItem(itemId, { quantity: newQuantity });
+            });
+        });
+
+        // Manual quantity input
+        document.querySelectorAll('.quantity-input').forEach(input => {
+            input.addEventListener('change', function() {
+                const itemId = this.getAttribute('data-item-id');
+                const quantity = Math.max(1, parseInt(this.value) || 1);
+                this.value = quantity;
+                updateCartItem(itemId, { quantity: quantity });
+            });
+        });
+
+        // Rental date changes
+        document.querySelectorAll('.rental-date').forEach(input => {
+            input.addEventListener('change', function() {
+                const itemId = this.getAttribute('data-item-id');
+                const allDates = document.querySelectorAll(`.rental-date[data-item-id="${itemId}"]`);
+                const startDate = allDates[0].value;
+                const endDate = allDates[1].value;
+
+                if (startDate && endDate) {
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+
+                    if (end <= start) {
+                        alert('Rental end date must be after start date');
+                        allDates[0].value = '';
+                        allDates[1].value = '';
+                        return;
+                    }
+
+                    updateCartItem(itemId, { rentalStart: startDate, rentalEnd: endDate });
+                }
+            });
+        });
+
+        // Service location changes
+        document.querySelectorAll('.service-location').forEach(select => {
+            select.addEventListener('change', function() {
+                const itemId = this.getAttribute('data-item-id');
+                updateCartItem(itemId, { serviceLocation: this.value });
+            });
+        });
+
+        // Checkout Modal Functions
+        function openCheckoutModal() {
+            // Validate required fields before opening
+            const carItems = document.querySelectorAll('.rental-date[data-item-type="car"]');
+            let hasInvalidDates = false;
+            const processedCarIds = new Set();
+            
+            carItems.forEach(input => {
+                const itemId = input.getAttribute('data-item-id');
+                if (processedCarIds.has(itemId)) return;
+                processedCarIds.add(itemId);
+                
+                const allDates = document.querySelectorAll(`.rental-date[data-item-id="${itemId}"]`);
+                const startDate = allDates[0].value;
+                const endDate = allDates[1].value;
+                
+                if ((startDate && !endDate) || (!startDate && endDate)) {
+                    hasInvalidDates = true;
+                } else if (startDate && endDate) {
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    if (end <= start) {
+                        hasInvalidDates = true;
+                    }
+                }
+            });
+
+            if (hasInvalidDates) {
+                alert('Please set valid rental dates for all car rentals');
+                return;
+            }
+
+            // Check service locations
+            const serviceSelects = document.querySelectorAll('.service-location');
+            let hasMissingLocation = false;
+            serviceSelects.forEach(select => {
+                if (!select.value || select.value === '') {
+                    hasMissingLocation = true;
+                }
+            });
+
+            if (hasMissingLocation) {
+                alert('Please select service location for all services');
+                return;
+            }
+
+            // Update modal totals
+            const subtotalText = document.getElementById('summary-subtotal').textContent.replace('$', '').trim();
+            const subtotal = parseFloat(subtotalText) || 0;
+            
+            let hasPhysicalItems = false;
+            document.querySelectorAll('.item-card').forEach(card => {
+                const badge = card.querySelector('.badge');
+                if (badge && (badge.textContent.includes('Vehicle') || badge.textContent.includes('Part'))) {
+                    hasPhysicalItems = true;
+                }
+            });
+            
+            const deliveryCharge = hasPhysicalItems ? 60 : 0;
+            const grandTotal = subtotal + deliveryCharge;
+
+            document.getElementById('modal-subtotal').innerHTML = '$' + subtotal.toFixed(2);
+            document.getElementById('modal-total').innerHTML = '$' + grandTotal.toFixed(2);
+            
+            const deliveryRow = document.getElementById('delivery-row');
+            if (deliveryCharge > 0) {
+                deliveryRow.querySelector('span:last-child').textContent = '$' + deliveryCharge.toFixed(2);
+                deliveryRow.style.display = 'flex';
+            } else {
+                deliveryRow.style.display = 'none';
+            }
+
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+            // Clear form errors
+            document.querySelectorAll('.text-red-500').forEach(el => {
+                el.classList.add('hidden');
+            });
+            document.querySelectorAll('input, textarea').forEach(el => {
+                el.classList.remove('border-red-500');
+            });
+        }
+
+        // Checkout form submission
+        document.getElementById('checkout-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const customerName = document.getElementById('customer-name').value.trim();
+            const customerEmail = document.getElementById('customer-email').value.trim();
+            const customerPhone = document.getElementById('customer-phone').value.trim();
+            const customerAddress = document.getElementById('customer-address').value.trim();
+
+            // Validation
+            let isValid = true;
+
+            if (customerName.length < 2 || customerName.split(' ').length < 2) {
+                showError('name-error', 'Enter full name (first & last)');
+                document.getElementById('customer-name').classList.add('border-red-500');
+                isValid = false;
+            } else {
+                hideError('name-error');
+                document.getElementById('customer-name').classList.remove('border-red-500');
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(customerEmail)) {
+                showError('email-error', 'Enter valid email');
+                document.getElementById('customer-email').classList.add('border-red-500');
+                isValid = false;
+            } else {
+                hideError('email-error');
+                document.getElementById('customer-email').classList.remove('border-red-500');
+            }
+
+            const phoneRegex = /^01[3-9]\d{8}$/;
+            if (!phoneRegex.test(customerPhone)) {
+                showError('phone-error', 'Enter valid phone (01XXXXXXXXX)');
+                document.getElementById('customer-phone').classList.add('border-red-500');
+                isValid = false;
+            } else {
+                hideError('phone-error');
+                document.getElementById('customer-phone').classList.remove('border-red-500');
+            }
+
+            if (customerAddress.length < 10) {
+                showError('address-error', 'Enter complete address');
+                document.getElementById('customer-address').classList.add('border-red-500');
+                isValid = false;
+            } else {
+                hideError('address-error');
+                document.getElementById('customer-address').classList.remove('border-red-500');
+            }
+
+            if (!isValid) {
+                return;
+            }
+
+            // Disable submit button
+            const submitBtn = document.getElementById('submit-order-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Processing...';
+
+            // Submit order
+            fetch('/customer/cart/checkout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    customerName: customerName,
+                    customerEmail: customerEmail,
+                    customerPhone: customerPhone,
+                    customerAddress: customerAddress
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Order placed successfully! Order Number: ' + data.orderNumber);
+                    window.location.href = '/customer/cart';
+                } else {
+                    alert(data.message || 'Failed to place order');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-check mr-1"></i>Confirm Order';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error placing order. Please try again.');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-check mr-1"></i>Confirm Order';
+            });
+        });
+
+        function showError(errorId, message) {
+            const errorEl = document.getElementById(errorId);
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function hideError(errorId) {
+            const errorEl = document.getElementById(errorId);
+            if (errorEl) {
+                errorEl.classList.add('hidden');
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('checkout-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCheckoutModal();
+            }
+        });
+    </script>
+</body>
+</html>

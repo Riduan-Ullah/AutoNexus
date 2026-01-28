@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit/Add Course</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100">
+    <nav class="bg-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between">
+            <h1 class="text-xl font-bold">AutoNexus Admin</h1>
+            <a href="/admin/courses" class="hover:underline">Back to Courses</a>
+        </div>
+    </nav>
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <h2 class="text-2xl font-bold mb-6" th:text="${course.id} ? 'Edit Course' : 'Add New Course'">Course Form</h2>
+        <form th:action="@{/admin/courses/save}" th:object="${course}" method="post" enctype="multipart/form-data" class="bg-white p-6 rounded shadow">
+            <input type="hidden" th:field="*{id}">
+            
+            <div class="mb-4">
+                <label class="block text-gray-700 font-bold mb-2">Course Name</label>
+                <input type="text" th:field="*{courseName}" class="w-full border p-2 rounded" required>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-gray-700 font-bold mb-2">Instructor Name</label>
+                <input type="text" th:field="*{instructorName}" class="w-full border p-2 rounded" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-gray-700 font-bold mb-2">Price ($)</label>
+                <input type="number" step="0.01" th:field="*{amount}" class="w-full border p-2 rounded" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-gray-700 font-bold mb-2">Duration (e.g. '4 Weeks')</label>
+                <input type="text" th:field="*{timeDuration}" class="w-full border p-2 rounded" required>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-gray-700 font-bold mb-2">Image</label>
+                <input type="file" name="imageFile" class="w-full border p-2 rounded">
+                <p class="text-sm text-gray-500 mt-1">Leave blank to keep existing image</p>
+            </div>
+
+            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Save Course</button>
+        </form>
+    </div>
+</body>
+</html>

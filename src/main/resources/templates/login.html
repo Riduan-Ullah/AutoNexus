@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Vehicle Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family:'Poppins',sans-serif;
+            background:linear-gradient(135deg,#1e3c72 0%,#2a5298 100%);
+            min-height:100vh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:20px;
+            overflow:hidden;
+        }
+
+        .login-container {
+            box-shadow:0 25px 50px rgba(0,0,0,0.25);
+            border-radius:20px;
+            overflow:hidden;
+            width:95%;
+            max-width:1000px;
+            min-height:560px;
+            display:flex;
+        }
+
+        .feature-icon {
+            width:40px; height:40px;
+            display:flex; align-items:center; justify-content:center;
+            border-radius:10px; margin-right:12px;
+        }
+
+        .input-group { position:relative; margin-bottom:1.2rem; }
+
+        .floating-label {
+            position:absolute; top:50%; left:12px;
+            transform:translateY(-50%);
+            background:white; padding:0 6px;
+            color:#6b7280; transition:all .3s ease;
+            pointer-events:none; font-size:14px;
+        }
+
+        .input-group input:focus + .floating-label,
+        .input-group input:not(:placeholder-shown) + .floating-label {
+            top:0; font-size:.75rem; color:#3b82f6;
+        }
+
+        .social-btn {
+            transition:all .3s ease;
+            border:1px solid #e5e7eb;
+        }
+
+        .social-btn:hover {
+            transform:translateY(-2px);
+            box-shadow:0 4px 8px rgba(0,0,0,.1);
+        }
+
+        .pulse { animation:pulse 2s infinite; }
+
+        @keyframes pulse {
+            0% { transform:scale(1); }
+            50% { transform:scale(1.02); }
+            100% { transform:scale(1); }
+        }
+
+        .slide-in { animation:slideIn .8s ease-out; }
+
+        @keyframes slideIn {
+            from { opacity:0; transform:translateY(30px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        .compact-feature {
+            padding:10px; margin-bottom:10px; border-radius:8px;
+            background:rgba(255,255,255,0.1);
+            backdrop-filter:blur(10px);
+            transition:transform .3s ease;
+        }
+
+        .compact-feature:hover {
+            transform:translateX(5px);
+            background:rgba(255,255,255,0.15);
+        }
+
+        .vehicle-bg {
+            background-image:url('https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1170&q=80');
+            background-size:cover;
+            background-position:center;
+            background-repeat:no-repeat;
+            position:relative;
+        }
+
+        .vehicle-bg::before {
+            content:'';
+            position:absolute;
+            inset:0;
+            background:linear-gradient(to right,
+                    rgba(30, 60, 114, 0.85),
+                    rgba(42, 82, 152, 0.7));
+        }
+
+        .vehicle-bg > * { position:relative; z-index:1; }
+
+        .form-section {
+            display:flex; align-items:center; justify-content:center;
+            padding:25px;
+        }
+
+        /* Toast styles */
+        .toast-container {
+            position:fixed; top:20px; right:20px; z-index:1000;
+            display:flex; flex-direction:column; gap:10px; max-width:380px;
+        }
+
+        .toast {
+            padding:14px 18px; border-radius:12px;
+            box-shadow:0 8px 30px rgba(0,0,0,0.25);
+            display:flex; align-items:center; gap:12px;
+            transform:translateX(400px); opacity:0;
+            transition:all .5s cubic-bezier(.68,-.55,.265,1.55);
+            max-width:380px; backdrop-filter:blur(10px);
+            border:1px solid rgba(255,255,255,0.2);
+        }
+
+        .toast.show { transform:translateX(0); opacity:1; }
+        .toast.hiding { transform:translateX(400px); opacity:0; }
+
+        .toast.success {
+            background:linear-gradient(135deg,#10b981,#059669);
+            color:white; border-left:4px solid #047857;
+        }
+
+        .toast.error {
+            background:linear-gradient(135deg,#ef4444,#dc2626);
+            color:white; border-left:4px solid #b91c1c;
+        }
+
+        .toast-icon { font-size:20px; flex-shrink:0; width:24px; text-align:center; }
+        .toast-title { font-weight:600; font-size:15px; margin-bottom:2px; }
+        .toast-message { font-size:13px; opacity:.95; line-height:1.3; }
+
+        .toast-close {
+            background:none; border:none; color:white; font-size:16px;
+            cursor:pointer; opacity:.7; transition:all .3s;
+            padding:4px; border-radius:4px; flex-shrink:0;
+            width:24px; height:24px; display:flex;
+            align-items:center; justify-content:center;
+        }
+
+        .toast-close:hover {
+            opacity:1; background:rgba(255,255,255,0.15);
+            transform:scale(1.1);
+        }
+
+        @media (max-width:768px) {
+            .login-container { flex-direction:column; height:auto; max-height:95vh; }
+            .vehicle-bg { min-height:200px; }
+            .form-section { padding:20px; }
+            .toast-container { top:80px; right:10px; left:10px; max-width:none; }
+            .toast { max-width:none; padding:12px 16px; }
+        }
+
+        /* Role Toggle Styles */
+        .role-toggle-container {
+            background: #f3f4f6;
+            border-radius: 8px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+        }
+        
+        .role-toggle-option {
+            flex: 1;
+            cursor: pointer;
+            padding: 10px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            text-align: center;
+            background: transparent;
+            color: #6b7280;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .role-toggle-option:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .role-toggle-option.active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+        }
+        
+        .role-toggle-option input[type="radio"] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<!-- Toast Notification Container -->
+<div id="toast-container" class="toast-container"></div>
+
+<div class="login-container bg-white slide-in">
+    <!-- LEFT SIDE -->
+    <div class="w-2/5 vehicle-bg text-white p-12 flex flex-col">
+        <div class="mb-4">
+            <div class="flex items-center mb-2">
+                <i class="fas fa-car-side text-2xl mr-2"></i>
+                <h1 class="text-xl font-bold">Vehicle Management System</h1>
+            </div>
+            <p class="text-sm mt-1 opacity-90">Car Rentals • Parts Store • Service Center</p>
+        </div>
+
+        <div class="flex-grow">
+            <h2 class="text-lg font-semibold mb-4">Welcome Back</h2>
+
+            <div class="space-y-2">
+                <div class="compact-feature flex items-center">
+                    <div class="feature-icon bg-blue-500">
+                        <i class="fas fa-key text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium">Car Rentals</h3>
+                        <p class="text-xs opacity-80">Premium vehicles for every need</p>
+                    </div>
+                </div>
+
+                <div class="compact-feature flex items-center">
+                    <div class="feature-icon bg-green-500">
+                        <i class="fas fa-cogs text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium">Parts Store</h3>
+                        <p class="text-xs opacity-80">Genuine parts & accessories</p>
+                    </div>
+                </div>
+
+                <div class="compact-feature flex items-center">
+                    <div class="feature-icon bg-purple-500">
+                        <i class="fas fa-tools text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium">Service Center</h3>
+                        <p class="text-xs opacity-80">Expert maintenance & repairs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 text-center">
+            <div class="flex justify-center items-center text-xs">
+                <i class="fas fa-star text-yellow-300 mr-1"></i>
+                <i class="fas fa-star text-yellow-300 mr-1"></i>
+                <i class="fas fa-star text-yellow-300 mr-1"></i>
+                <i class="fas fa-star text-yellow-300 mr-1"></i>
+                <i class="fas fa-star text-yellow-300 mr-2"></i>
+                <span>4.8/5 from 1,200+ reviews</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE - LOGIN FORM -->
+    <div class="w-3/5 form-section">
+        <div class="w-full max-w-sm">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Welcome Back</h2>
+                <p class="text-gray-600 text-sm mt-1">Sign in to your account</p>
+            </div>
+
+            <!-- Error from backend -->
+            <div th:if="${error}" class="mb-4">
+                <div class="border-l-4 border-red-500 p-3 rounded text-sm bg-red-50 text-red-700">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-exclamation-circle text-red-400"></i>
+                        </div>
+                        <div class="ml-2">
+                            <p th:text="${error}"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="login-form" method="POST" action="/login" class="space-y-4">
+                <!-- Role Toggle - Improved Design -->
+                <div class="mb-4">
+                    <div class="role-toggle-container">
+                        <label class="role-toggle-option" id="role-customer-label">
+                            <input type="radio" name="role" value="customer" id="role-customer"
+                                   th:checked="${role == null or role == 'customer'}">
+                            <i class="fas fa-user mr-2"></i>
+                            <span>Customer</span>
+                        </label>
+                        <label class="role-toggle-option" id="role-admin-label">
+                            <input type="radio" name="role" value="admin" id="role-admin"
+                                   th:checked="${role == 'admin'}">
+                            <i class="fas fa-user-shield mr-2"></i>
+                            <span>Admin</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="input-group">
+                    <input type="email" id="email" name="email" placeholder=" "
+                           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg
+                                  focus:outline-none focus:ring-2 focus:ring-blue-500
+                                  focus:border-transparent text-sm"
+                           th:value="${email}" required>
+                    <label for="email" class="floating-label">Email Address</label>
+                    <div class="absolute right-3 top-2.5 text-gray-400">
+                        <i class="fas fa-envelope text-sm"></i>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="input-group">
+                    <input type="password" id="password" name="password" placeholder=" "
+                           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg
+                                  focus:outline-none focus:ring-2 focus:ring-blue-500
+                                  focus:border-transparent text-sm" required>
+                    <label for="password" class="floating-label">Password</label>
+                    <div class="absolute right-3 top-2.5 text-gray-400">
+                        <i class="fas fa-lock text-sm"></i>
+                    </div>
+                </div>
+
+                <!-- Remember / forgot -->
+                <div class="flex items-center justify-between text-sm">
+                    <div class="flex items-center">
+                        <input id="remember-me" name="remember-me" type="checkbox"
+                               class="h-3.5 w-3.5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        <label for="remember-me" class="ml-2 text-gray-700">Remember me</label>
+                    </div>
+                    <a href="#" class="text-blue-600 hover:text-blue-500">Forgot password?</a>
+                </div>
+
+                <!-- Submit -->
+                <div>
+                    <button type="submit"
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium
+                                   py-2.5 px-4 rounded-lg transition duration-300 pulse text-sm">
+                        Sign In
+                    </button>
+                </div>
+            </form>
+
+            <!-- Sign Up Link -->
+            <div class="mt-6 text-center text-sm">
+                <p class="text-gray-600">
+                    Don't have an account?
+                    <a href="/signup" class="font-medium text-blue-600 hover:text-blue-500 transition duration-200">
+                        <i class="fas fa-user-plus mr-1"></i>Sign Up
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Role toggle functionality
+        const roleCustomer = document.getElementById('role-customer');
+        const roleAdmin = document.getElementById('role-admin');
+        const roleCustomerLabel = document.getElementById('role-customer-label');
+        const roleAdminLabel = document.getElementById('role-admin-label');
+        
+        function updateRoleToggle() {
+            if (roleCustomer && roleCustomer.checked) {
+                roleCustomerLabel.classList.add('active');
+                roleAdminLabel.classList.remove('active');
+            } else if (roleAdmin && roleAdmin.checked) {
+                roleAdminLabel.classList.add('active');
+                roleCustomerLabel.classList.remove('active');
+            }
+        }
+        
+        if (roleCustomer) roleCustomer.addEventListener('change', updateRoleToggle);
+        if (roleAdmin) roleAdmin.addEventListener('change', updateRoleToggle);
+        updateRoleToggle(); // Initial state
+        
+        const inputs = document.querySelectorAll('input[type="email"], input[type="password"]');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function () {
+                this.parentElement.classList.add('border-blue-500');
+            });
+            input.addEventListener('blur', function () {
+                this.parentElement.classList.remove('border-blue-500');
+            });
+        });
+
+        const form = document.getElementById('login-form');
+        const submitButton = form.querySelector('button[type="submit"]');
+
+        form.addEventListener('submit', function (e) {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                e.preventDefault();
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Signing In...';
+            submitButton.disabled = true;
+            submitButton.classList.remove('pulse');
+        });
+
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toast-container');
+            const toastId = 'toast-' + Date.now();
+
+            const toast = document.createElement('div');
+            toast.id = toastId;
+            toast.className = `toast ${type}`;
+
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            const title = type === 'success' ? 'Success!' : 'Error!';
+
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="fas ${icon}"></i>
+                </div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" onclick="removeToast('${toastId}')">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => { toast.classList.add('show'); }, 10);
+            setTimeout(() => { removeToast(toastId); }, 5000);
+        }
+
+        window.removeToast = function (toastId) {
+            const toast = document.getElementById(toastId);
+            if (toast) {
+                toast.classList.remove('show');
+                toast.classList.add('hiding');
+                setTimeout(() => {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                }, 500);
+            }
+        };
+
+        document.getElementById('email').focus();
+
+        /* If you later add success/error as toasts from backend,
+           you can trigger showToast here using Thymeleaf like:
+           th:if, th:text, etc. */
+    });
+</script>
+</body>
+</html>

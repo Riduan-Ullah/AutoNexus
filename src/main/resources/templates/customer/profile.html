@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | AutoNexus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .profile-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .avatar-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            color: white;
+            font-weight: 700;
+            border: 6px solid white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+        
+        .avatar-circle::after {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            padding: 6px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .stat-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .stat-card.blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+        
+        .stat-card.green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .stat-card.orange {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .stat-card.purple {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background: #f8fafc;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .order-card:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-paid {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .section-title i {
+            color: #667eea;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-item i {
+            color: #667eea;
+            width: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Navbar -->
+    <div th:replace="fragments/navbar :: navbar"></div>
+    <div th:replace="fragments/navbar :: navbarSpacer"></div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 pt-24">
+        <div class="max-w-7xl mx-auto">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-800 mb-2">My Profile</h1>
+                <p class="text-gray-600 text-lg">Manage your account information and view your activity</p>
+            </div>
+
+            <!-- Stats Cards Row -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card blue">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-sm opacity-90 mb-1">Total Orders</div>
+                            <div class="text-3xl font-bold" th:text="${orderCount != null ? orderCount : 0}">0</div>
+                        </div>
+                        <i class="fas fa-shopping-bag text-4xl opacity-80"></i>
+                    </div>
+                </div>
+                
+                <div class="stat-card green">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-sm opacity-90 mb-1">Wishlist Items</div>
+                            <div class="text-3xl font-bold" th:text="${wishlistCount != null ? wishlistCount : 0}">0</div>
+                        </div>
+                        <i class="fas fa-heart text-4xl opacity-80"></i>
+                    </div>
+                </div>
+                
+                <div class="stat-card orange">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-sm opacity-90 mb-1">Active Cart</div>
+                            <div class="text-3xl font-bold" th:text="${hasActiveCart != null && hasActiveCart ? 'Yes' : 'No'}">No</div>
+                        </div>
+                        <i class="fas fa-shopping-cart text-4xl opacity-80"></i>
+                    </div>
+                </div>
+                
+                <div class="stat-card purple">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-sm opacity-90 mb-1">Member Since</div>
+                            <div class="text-lg font-bold" th:text="${customer != null && customer.createdAt != null ? #temporals.format(customer.createdAt, 'MMM yyyy') : 'N/A'}">N/A</div>
+                        </div>
+                        <i class="fas fa-calendar-alt text-4xl opacity-80"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-6">
+                <!-- Profile Info Card -->
+                <div class="lg:col-span-1">
+                    <div class="profile-card p-6 text-center mb-6">
+                        <div class="flex justify-center mb-4">
+                            <div class="avatar-circle relative overflow-hidden">
+                                <img th:if="${customer != null && customer.profileImage != null}"
+                                     th:src="${customer.profileImage}"
+                                     alt="Profile"
+                                     class="w-full h-full object-cover"
+                                     onerror="this.onerror=null; this.style.display='none'; const fallback = this.nextElementSibling; if(fallback) fallback.style.display='flex';">
+                                <span th:if="${customer == null || customer.profileImage == null}"
+                                      th:text="${customer != null ? #strings.substring(customer.fullName, 0, 1).toUpperCase() : 'U'}"
+                                      style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; position: absolute; top: 0; left: 0;"></span>
+                            </div>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-1" th:text="${customer != null ? customer.fullName : 'User'}">User Name</h2>
+                        <p class="text-gray-600 text-sm mb-4" th:text="${customer != null ? customer.email : ''}">user@example.com</p>
+                        
+                        <!-- Additional Info -->
+                        <div class="space-y-2 text-left mt-6">
+                            <div class="info-item" th:if="${customer != null && customer.phone != null}">
+                                <i class="fas fa-phone"></i>
+                                <span class="text-sm text-gray-700" th:text="${customer.phone}">Phone</span>
+                            </div>
+                            <div class="info-item" th:if="${customer != null && customer.address != null}">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span class="text-sm text-gray-700" th:text="${customer.address}">Address</span>
+                            </div>
+                            <div class="info-item" th:if="${customer != null && (customer.city != null || customer.state != null)}">
+                                <i class="fas fa-city"></i>
+                                <span class="text-sm text-gray-700">
+                                    <span th:text="${customer.city}">City</span>
+                                    <span th:if="${customer.city != null && customer.state != null}">, </span>
+                                    <span th:text="${customer.state}">State</span>
+                                </span>
+                            </div>
+                            <div class="info-item" th:if="${customer != null && customer.gender != null}">
+                                <i class="fas fa-user"></i>
+                                <span class="text-sm text-gray-700" th:text="${customer.gender}">Gender</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="profile-card p-6">
+                        <h3 class="section-title">
+                            <i class="fas fa-bolt"></i>
+                            Quick Actions
+                        </h3>
+                        <div class="space-y-3">
+                            <a th:href="@{/customer/wishlist}" class="block w-full bg-gradient-to-r from-pink-500 to-red-500 hover:from-pink-600 hover:to-red-600 text-white font-medium py-3 px-4 rounded-lg transition duration-300 text-center">
+                                <i class="fas fa-heart mr-2"></i>View Wishlist
+                            </a>
+                            <a th:href="@{/customer/cart}" class="block w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white font-medium py-3 px-4 rounded-lg transition duration-300 text-center">
+                                <i class="fas fa-shopping-cart mr-2"></i>View Cart
+                            </a>
+                            <a th:href="@{/customer/index}" class="block w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-medium py-3 px-4 rounded-lg transition duration-300 text-center">
+                                <i class="fas fa-home mr-2"></i>Go Home
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Upload profile image -->
+                    <div class="profile-card p-6 mt-6">
+                        <h3 class="section-title">
+                            <i class="fas fa-image"></i>
+                            Profile Picture
+                        </h3>
+                        <form th:action="@{/customer/profile/upload}" method="post" enctype="multipart/form-data" class="space-y-3">
+                            <input type="file" name="profileImage" accept="image/*" class="w-full text-sm text-gray-700">
+                            <div class="text-right">
+                                <button type="submit" class="btn-primary px-4 py-2">
+                                    <i class="fas fa-upload mr-2"></i>Upload
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Profile Form & Orders -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Profile Form -->
+                    <div class="profile-card p-6">
+                        <h3 class="section-title">
+                            <i class="fas fa-user-edit"></i>
+                            Personal Information
+                        </h3>
+                        
+                        <form th:action="@{/customer/profile/update}" method="POST" class="space-y-4">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        <i class="fas fa-user mr-1 text-blue-500"></i>Full Name
+                                    </label>
+                                    <input type="text" name="fullName" th:value="${customer != null ? customer.fullName : ''}" 
+                                           class="input-field" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        <i class="fas fa-envelope mr-1 text-blue-500"></i>Email
+                                    </label>
+                                    <input type="email" th:value="${customer != null ? customer.email : ''}" 
+                                           class="input-field bg-gray-100" disabled>
+                                    <p class="text-xs text-gray-500 mt-1">Email cannot be changed</p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-phone mr-1 text-blue-500"></i>Phone Number
+                                </label>
+                                <input type="tel" name="phone" th:value="${customer != null ? customer.phone : ''}" 
+                                       class="input-field" placeholder="01XXXXXXXXX">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-map-marker-alt mr-1 text-blue-500"></i>Address
+                                </label>
+                                <textarea name="address" rows="2" th:text="${customer != null ? customer.address : ''}" 
+                                          class="input-field" placeholder="Enter your full address"></textarea>
+                            </div>
+
+                            <div class="grid md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        <i class="fas fa-city mr-1 text-blue-500"></i>City
+                                    </label>
+                                    <input type="text" name="city" th:value="${customer != null ? customer.city : ''}" 
+                                           class="input-field" placeholder="City">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        <i class="fas fa-map mr-1 text-blue-500"></i>State
+                                    </label>
+                                    <input type="text" name="state" th:value="${customer != null ? customer.state : ''}" 
+                                           class="input-field" placeholder="State">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        <i class="fas fa-mail-bulk mr-1 text-blue-500"></i>Zip Code
+                                    </label>
+                                    <input type="text" name="zipCode" th:value="${customer != null ? customer.zipCode : ''}" 
+                                           class="input-field" placeholder="Zip Code">
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end pt-4">
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save mr-2"></i>Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Recent Orders -->
+                    <div class="profile-card p-6" th:if="${recentOrders != null && !recentOrders.isEmpty()}">
+                        <h3 class="section-title">
+                            <i class="fas fa-receipt"></i>
+                            Recent Orders
+                        </h3>
+                        <div class="space-y-4">
+                            <div th:each="order : ${recentOrders}" class="order-card">
+                                <div class="flex justify-between items-start">
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <h4 class="font-bold text-gray-800" th:text="'Order #' + ${order.orderNumber}">Order #12345</h4>
+                                            <span class="badge" 
+                                                  th:classappend="${order.paidStatus != null && order.paidStatus.name() == 'paid'} ? 'badge-paid' : 'badge-pending'"
+                                                  th:text="${order.paidStatus != null ? order.paidStatus.name() : 'Pending'}">Paid</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mb-2">
+                                            <i class="fas fa-calendar-alt mr-1 text-blue-500"></i>
+                                            <span th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'MMM dd, yyyy HH:mm') : 'N/A'}">Date</span>
+                                        </p>
+                                        <p class="text-sm font-semibold text-gray-800">
+                                            <i class="fas fa-dollar-sign mr-1 text-green-500"></i>
+                                            Total: $<span th:text="${order.totalAmount != null ? #numbers.formatDecimal(order.totalAmount, 0, 'POINT', 2, 'POINT') : '0.00'}">0.00</span>
+                                        </p>
+                                    </div>
+                                    <div class="ml-4">
+                                        <a th:href="@{/customer/cart}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                            <i class="fas fa-eye mr-1"></i>View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <button id="view-all-orders" class="text-blue-600 hover:text-blue-800 font-medium">
+                                View All Orders <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Empty Orders State -->
+                    <div class="profile-card p-6" th:if="${recentOrders == null || recentOrders.isEmpty()}">
+                        <h3 class="section-title">
+                            <i class="fas fa-receipt"></i>
+                            Recent Orders
+                        </h3>
+                        <div class="text-center py-8">
+                            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-shopping-bag text-gray-400 text-3xl"></i>
+                            </div>
+                            <p class="text-gray-600 mb-4">You haven't placed any orders yet</p>
+                            <a th:href="@{/customer/index}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg transition duration-300">
+                                <i class="fas fa-shopping-cart mr-2"></i>Start Shopping
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="fragments/footer :: footer"></div>
+    <div th:replace="fragments/footer :: footerStyles"></div>
+
+    <!-- Orders Modal -->
+    <div id="orders-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[80vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800">Order History</h3>
+                    <p class="text-sm text-gray-500">All your orders in one place</p>
+                </div>
+                <button id="close-orders-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <div id="orders-modal-body" class="p-6 space-y-3">
+                <div id="orders-loading" class="text-center py-8 hidden">
+                    <i class="fas fa-spinner fa-spin text-blue-600 text-2xl mb-2"></i>
+                    <p class="text-gray-600">Loading your orders...</p>
+                </div>
+                <div id="orders-empty" class="text-center py-8 hidden">
+                    <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-shopping-bag text-gray-400 text-2xl"></i>
+                    </div>
+                    <p class="text-gray-600">No orders found</p>
+                </div>
+                <div id="orders-list" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const viewOrdersBtn = document.getElementById('view-all-orders');
+            const ordersModal = document.getElementById('orders-modal');
+            const closeOrdersModal = document.getElementById('close-orders-modal');
+            const ordersList = document.getElementById('orders-list');
+            const ordersLoading = document.getElementById('orders-loading');
+            const ordersEmpty = document.getElementById('orders-empty');
+
+            function openOrdersModal() {
+                ordersModal.classList.remove('hidden');
+                ordersLoading.classList.remove('hidden');
+                ordersList.innerHTML = '';
+                ordersEmpty.classList.add('hidden');
+
+                fetch('/customer/orders/all')
+                    .then(res => res.json())
+                    .then(data => {
+                        ordersLoading.classList.add('hidden');
+                        if (!data || data.length === 0) {
+                            ordersEmpty.classList.remove('hidden');
+                            return;
+                        }
+                        data.forEach(order => {
+                            const wrapper = document.createElement('div');
+                            wrapper.className = 'border border-gray-200 rounded-lg p-4 hover:shadow-md transition';
+                            wrapper.innerHTML = `
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="text-sm text-gray-500">Order #</span>
+                                            <span class="font-semibold text-gray-800">${order.orderNumber || 'N/A'}</span>
+                                            <span class="px-2 py-1 rounded-full text-xs font-semibold ${order.paidStatus === 'paid' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}">
+                                                ${order.paidStatus || 'pending'}
+                                            </span>
+                                        </div>
+                                        <div class="text-sm text-gray-600">
+                                            <i class="fas fa-calendar-alt mr-1 text-blue-500"></i>
+                                            ${order.orderDate ? new Date(order.orderDate).toLocaleString() : 'N/A'}
+                                        </div>
+                                    </div>
+                                    <div class="text-right font-semibold text-gray-800">
+                                        $${(order.totalAmount || 0).toFixed ? (order.totalAmount || 0).toFixed(2) : order.totalAmount || '0.00'}
+                                    </div>
+                                </div>
+                            `;
+                            ordersList.appendChild(wrapper);
+                        });
+                    })
+                    .catch(() => {
+                        ordersLoading.classList.add('hidden');
+                        ordersEmpty.classList.remove('hidden');
+                    });
+            }
+
+            if (viewOrdersBtn) {
+                viewOrdersBtn.addEventListener('click', openOrdersModal);
+            }
+            if (closeOrdersModal) {
+                closeOrdersModal.addEventListener('click', () => ordersModal.classList.add('hidden'));
+            }
+            ordersModal.addEventListener('click', (e) => {
+                if (e.target === ordersModal) {
+                    ordersModal.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

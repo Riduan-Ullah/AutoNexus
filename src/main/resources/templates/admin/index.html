@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AutoNexus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100">
+    <!-- Navigation Bar -->
+    <nav class="bg-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold">
+                    <i class="fas fa-car mr-2"></i>
+                    AutoNexus Admin
+                </h1>
+                <div>
+                    <span class="mr-4">Welcome, Admin</span>
+                    <a href="/logout" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <h2 class="text-3xl font-bold mb-6">Dashboard</h2>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Cars Card -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                        <i class="fas fa-car text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm">Total Cars</p>
+                        <p class="text-3xl font-bold" th:text="${carCount}">0</p>
+                    </div>
+                </div>
+                <a href="/admin/cars" class="text-blue-600 hover:underline mt-4 block">Manage Cars →</a>
+            </div>
+
+            <!-- Parts Card -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                        <i class="fas fa-cog text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm">Total Parts</p>
+                        <p class="text-3xl font-bold" th:text="${partCount}">0</p>
+                    </div>
+                </div>
+                <a href="/admin/parts" class="text-green-600 hover:underline mt-4 block">Manage Parts →</a>
+            </div>
+
+            <!-- Services Card -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
+                        <i class="fas fa-wrench text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm">Total Services</p>
+                        <p class="text-3xl font-bold" th:text="${serviceCount}">0</p>
+                    </div>
+                </div>
+                <a href="/admin/services" class="text-purple-600 hover:underline mt-4 block">Manage Services →</a>
+            </div>
+
+            <!-- Courses Card -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-orange-100 text-orange-600 mr-4">
+                        <i class="fas fa-graduation-cap text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm">Total Courses</p>
+                        <p class="text-3xl font-bold" th:text="${courseCount}">0</p>
+                    </div>
+                </div>
+                <a href="/admin/courses" class="text-orange-600 hover:underline mt-4 block">Manage Courses →</a>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-xl font-bold mb-4">Quick Actions</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <a href="/admin/cars/add" class="bg-blue-500 hover:bg-blue-600 text-white text-center py-3 rounded">
+                    <i class="fas fa-plus mr-2"></i>Add Car
+                </a>
+                <a href="/admin/parts/add" class="bg-green-500 hover:bg-green-600 text-white text-center py-3 rounded">
+                    <i class="fas fa-plus mr-2"></i>Add Part
+                </a>
+                <a href="/admin/services/add" class="bg-purple-500 hover:bg-purple-600 text-white text-center py-3 rounded">
+                    <i class="fas fa-plus mr-2"></i>Add Service
+                </a>
+                <a href="/admin/courses/add" class="bg-orange-500 hover:bg-orange-600 text-white text-center py-3 rounded">
+                    <i class="fas fa-plus mr-2"></i>Add Course
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
